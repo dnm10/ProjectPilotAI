@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   useDashboardStats,
@@ -8,6 +8,7 @@ import {
   useWorkloadSummary,
   useRecentActivity,
 } from '@/hooks/useDashboard'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
 import StatCard from '@/components/features/dashboard/StatCard'
 import TopRisksList from '@/components/features/dashboard/TopRisksList'
 import WorkloadBarList from '@/components/features/dashboard/WorkloadBarList'
@@ -22,8 +23,32 @@ import {
   MessageSquare,
 } from 'lucide-react'
 
+function getTimeGreeting(date: Date): string {
+  const hour = date.getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
+function formatHeroDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(date)
+}
+
 export default function DashboardPage() {
+  const { currentUser } = useCurrentUser()
   const { data: stats } = useDashboardStats()
+  const [greeting, setGreeting] = useState('Good morning')
+  const [formattedDate, setFormattedDate] = useState('')
+
+  useEffect(() => {
+    const now = new Date()
+    setGreeting(getTimeGreeting(now))
+    setFormattedDate(formatHeroDate(now))
+  }, [])
   const { data: topRisks, isLoading: risksLoading } = useTopRisks()
   const { data: workload, isLoading: workloadLoading } = useWorkloadSummary()
   const { data: activity, isLoading: activityLoading } = useRecentActivity()
@@ -44,10 +69,11 @@ export default function DashboardPage() {
             </span>
           </div>
           <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-tight">
-            Good morning, Team Zenith
+            {greeting}, {currentUser.name}
           </h1>
           <p className="text-[13px] text-[#64748B] mt-0.5">
-            Wednesday, 19 August &bull; Sprint 3, Day 6 of 10
+            {formattedDate ? `${formattedDate} \u2022 ` : ''}
+            {stats?.sprintName ?? 'Sprint 3'}, {stats?.sprintDayCount ?? 'Day 6 of 10'}
           </p>
         </div>
 

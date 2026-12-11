@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { registerMockAccount } from '@/lib/mockAuth'
 import { AuthBrandPanel, BrandBarLogo } from '@/components/auth/AuthBrandPanel'
+import { GitHubAuthButton } from '@/components/auth/GitHubAuthButton'
 import { User, Mail, Lock, Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -287,6 +288,25 @@ export default function SignupPage() {
                 </button>
               </div>
             </form>
+
+            {/* Divider */}
+            <div className="relative my-3.5 flex items-center justify-center">
+              <div className="w-full border-t border-[#E2E8F0]" />
+              <span className="absolute bg-white px-2.5 text-[10.5px] font-medium text-[#94A3B8] uppercase tracking-wider">
+                OR
+              </span>
+            </div>
+
+            {/* GitHub OAuth Option */}
+            <GitHubAuthButton
+              disabled={isLoading}
+              redirectPath="/dashboard"
+              onStart={() => {
+                setErrorMessage(null)
+                setSuccessMessage(null)
+              }}
+              onError={(message) => setErrorMessage(message)}
+            />
 
             {/* Footer */}
             <p className="text-center text-[12px] text-[#64748B] mt-3.5">

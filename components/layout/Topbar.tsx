@@ -2,6 +2,11 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { supabase } from '@/lib/supabase/client'
+import { clearMockSession } from '@/lib/mockAuth'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
 import {
   useNotifications,
   useMarkNotificationRead,
@@ -17,6 +22,8 @@ import {
   Users,
   CheckCircle2,
   Sparkles,
+  LogOut,
+  ChevronDown,
 } from 'lucide-react'
 
 function getTopbarNotifIcon(type: string) {
@@ -45,8 +52,13 @@ function formatTime(isoString: string): string {
 }
 
 export default function Topbar() {
+  const router = useRouter()
+  const { currentUser } = useCurrentUser()
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const [avatarFailed, setAvatarFailed] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const profileDropdownRef = useRef<HTMLDivElement>(null)
 
   const { data: notifData, isLoading } = useNotifications()
   const markReadMutation = useMarkNotificationRead()
@@ -65,10 +77,32 @@ export default function Topbar() {
       ) {
         setIsDropdownOpen(false)
       }
+      if (
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsProfileOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  useEffect(() => {
+    setAvatarFailed(false)
+  }, [currentUser.avatarUrl])
+
+  const handleSignOut = async () => {
+    setIsProfileOpen(false)
+    try {
+      await supabase.auth.signOut()
+    } catch {
+      // Ignore sign out error
+    }
+    clearMockSession()
+    router.push('/login')
+    router.refresh()
+  }
 
   return (
     <header className="h-16 fixed top-0 left-[220px] right-0 bg-white/80 backdrop-blur-md border-b border-[#E2E8F0] px-8 flex items-center justify-between z-20 select-none shadow-xs">
@@ -203,18 +237,60 @@ export default function Topbar() {
         </div>
 
         {/* User Profile */}
-        <div className="flex items-center gap-2.5 pl-2 border-l border-[#E2E8F0]">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1F3864] to-[#4F46E5] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-            TZ
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[13px] font-bold text-[#0F172A] leading-tight">
-              Team Zenith
-            </span>
-            <span className="text-[11px] text-[#64748B] font-medium leading-none">
-              Lead Developer
-            </span>
-          </div>
+        <div className="relative pl-2 border-l border-[#E2E8F0]" ref={profileDropdownRef}>
+          <button
+            type="button"
+            onClick={() => setIsProfileOpen((prev) => !prev)}
+            className="flex items-center gap-2.5 rounded-xl px-2 py-1 hover:bg-slate-100/80 transition-colors cursor-pointer text-left"
+          >
+            {currentUser.avatarUrl && !avatarFailed ? (
+              <Image
+                unoptimized
+                src={currentUser.avatarUrl}
+                alt={currentUser.name}
+                width={32}
+                height={32}
+                onError={() => setAvatarFailed(true)}
+                className="w-8 h-8 rounded-xl object-cover border border-[#E2E8F0] shadow-xs shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1F3864] to-[#4F46E5] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                {currentUser.initials}
+              </div>
+            )}
+            <div className="flex flex-col">
+              <span className="text-[13px] font-bold text-[#0F172A] leading-tight">
+                {currentUser.name}
+              </span>
+              <span className="text-[11px] text-[#64748B] font-medium leading-none">
+                {currentUser.subtitle}
+              </span>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8] ml-0.5" />
+          </button>
+
+          {isProfileOpen && (
+            <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl border border-[#E2E8F0] shadow-xl overflow-hidden z-50">
+              <div className="px-4 py-3 border-b border-[#E2E8F0] bg-slate-50/70">
+                <p className="text-[13px] font-bold text-[#0F172A] truncate">
+                  {currentUser.name}
+                </p>
+                <p className="text-[11px] text-[#64748B] truncate mt-0.5">
+                  {currentUser.email || currentUser.subtitle}
+                </p>
+              </div>
+              <div className="p-1.5">
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-[12.5px] font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </header>
