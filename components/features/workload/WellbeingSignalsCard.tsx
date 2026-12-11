@@ -1,6 +1,6 @@
 'use client'
 
-import { HeartHandshake, Sparkles, Loader2, Info } from 'lucide-react'
+import { HeartHandshake, Sparkles, Loader2 } from 'lucide-react'
 import { useBurnoutSignals } from '@/hooks/useWorkload'
 import { BURNOUT_COLOR_CONFIG } from '@/lib/riskColor'
 
@@ -19,28 +19,10 @@ export default function WellbeingSignalsCard() {
             <HeartHandshake className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-[16px] font-bold text-[#0F172A] tracking-tight flex items-center gap-2">
+            <h2 className="text-[16px] font-bold text-[#0F172A] tracking-tight">
               Wellbeing &amp; Burnout Signals
-              <span
-                className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border shadow-2xs"
-                style={{
-                  backgroundColor: `${BURNOUT_COLOR_CONFIG.hex}15`,
-                  color: BURNOUT_COLOR_CONFIG.hex,
-                  borderColor: `${BURNOUT_COLOR_CONFIG.hex}30`,
-                }}
-              >
-                Lead Confidential
-              </span>
             </h2>
-            <p className="text-[12px] text-[#64748B]">
-              Fatigue heuristics, consecutive sprint load, and velocity anomaly detection
-            </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] bg-purple-50/60 px-3 py-1.5 rounded-xl border border-purple-100">
-          <Info className="w-3.5 h-3.5 shrink-0" style={{ color: BURNOUT_COLOR_CONFIG.hex }} />
-          <span>SHAP Fatigue Heuristics Engine</span>
         </div>
       </div>
 
@@ -114,10 +96,9 @@ export default function WellbeingSignalsCard() {
                   </div>
                 </div>
 
-                {/* SHAP-Style Weighted Reason Bars (Reusing RiskExplainPanel pattern) */}
                 <div className="pt-3 border-t border-purple-100/70 space-y-2.5">
                   <h5 className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                    Contributing Fatigue Factors (SHAP Explanation)
+                    Contributing Factors
                   </h5>
 
                   <div className="space-y-3">

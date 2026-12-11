@@ -5,9 +5,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { verifyMockLogin } from '@/lib/mockAuth'
-import { AuthBrandPanel, BrandBarLogo } from '@/components/auth/AuthBrandPanel'
+import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel'
 import { GitHubAuthButton } from '@/components/auth/GitHubAuthButton'
-import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2 } from 'lucide-react'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -17,10 +17,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [infoNotice, setInfoNotice] = useState<string | null>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -33,7 +31,6 @@ export default function LoginPage() {
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage(null)
-    setInfoNotice(null)
 
     const trimmedEmail = email.trim()
     if (!trimmedEmail) {
@@ -94,54 +91,40 @@ export default function LoginPage() {
         <AuthBrandPanel />
 
         {/* Right Login Panel */}
-        <div className="lg:col-span-7 bg-[#F8FAFC] flex items-center justify-center p-5 sm:p-7 lg:p-9">
-          <div className="w-full max-w-[420px] bg-white rounded-xl border border-[#E2E8F0] shadow-[0_6px_25px_rgb(0,0,0,0.03)] p-6 sm:p-7 transition-all">
-            
+        <div className="lg:col-span-7 bg-[#F8FAFC] flex items-center justify-center p-5 sm:p-7 lg:p-10">
+          <div className="w-full max-w-[390px] bg-white rounded-xl border border-[#E2E8F0] shadow-[0_6px_25px_rgb(0,0,0,0.03)] p-6 sm:p-7">
+
             {/* Header */}
-            <div className="text-center mb-4 sm:mb-5">
-              <div className="inline-flex items-center justify-center gap-2">
-                <BrandBarLogo className="h-6" />
-                <h2 className="text-[22px] font-bold text-[#1F3864] tracking-tight">
-                  ProjectPilot AI
-                </h2>
-              </div>
-              <p className="text-[12px] text-[#64748B] mt-1">
-                Sign in to your team&apos;s dashboard
+            <div className="mb-5">
+              <h2 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
+                Sign in
+              </h2>
+              <p className="text-[12.5px] text-[#64748B] mt-0.5">
+                Access your workspace
               </p>
             </div>
 
-            {/* Notifications */}
+            {/* Error Message */}
             {errorMessage && (
-              <div className="mb-3.5 p-2.5 bg-red-50 border border-red-200 rounded-lg text-[12px] text-red-600 text-center leading-relaxed animate-in fade-in duration-150">
+              <div className="mb-3.5 p-2.5 bg-red-50 border border-red-200 rounded-lg text-[12px] text-red-600 text-center leading-relaxed">
                 {errorMessage}
               </div>
             )}
 
-            {infoNotice && (
-              <div className="mb-3.5 p-2.5 bg-indigo-50 border border-indigo-200 rounded-lg text-[12px] text-[#4F46E5] text-center leading-relaxed animate-in fade-in duration-150">
-                {infoNotice}
-              </div>
-            )}
-
             {/* Form */}
-            <form onSubmit={handleSignIn} className="space-y-3">
+            <form onSubmit={handleSignIn} className="space-y-3.5">
               <div>
                 <label className="block text-[12px] font-semibold text-[#0F172A] mb-1">
                   Email
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    autoComplete="email"
-                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-9 pr-3 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
-                  />
-                </div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  autoComplete="email"
+                  className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] px-3 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
+                />
               </div>
 
               <div>
@@ -149,20 +132,18 @@ export default function LoginPage() {
                   Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
-                    <Lock className="w-4 h-4" />
-                  </div>
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     autoComplete="current-password"
-                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-9 pr-10 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
+                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-3 pr-10 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#94A3B8] hover:text-[#64748B] transition-colors cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -170,34 +151,11 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-0.5">
-                <label className="flex items-center gap-1.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-3.5 h-3.5 rounded border-[#CBD5E1] text-[#4F46E5] focus:ring-[#4F46E5] cursor-pointer"
-                  />
-                  <span className="text-[12px] text-[#64748B]">Remember me</span>
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMessage(null)
-                    setInfoNotice('Password recovery will be available after authentication integration.')
-                  }}
-                  className="text-[12px] font-semibold text-[#4F46E5] hover:text-[#4338CA] transition-colors cursor-pointer"
-                >
-                  Forgot password?
-                </button>
-              </div>
-
               <div className="pt-1">
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-10 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-[14px] rounded-lg transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full h-10 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-[13.5px] rounded-lg transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {isLoading ? (
                     <>
@@ -212,7 +170,7 @@ export default function LoginPage() {
             </form>
 
             {/* Divider */}
-            <div className="relative my-3.5 flex items-center justify-center">
+            <div className="relative my-4 flex items-center justify-center">
               <div className="w-full border-t border-[#E2E8F0]" />
               <span className="absolute bg-white px-2.5 text-[10.5px] font-medium text-[#94A3B8] uppercase tracking-wider">
                 OR
@@ -223,10 +181,7 @@ export default function LoginPage() {
             <GitHubAuthButton
               disabled={isLoading}
               redirectPath="/dashboard"
-              onStart={() => {
-                setErrorMessage(null)
-                setInfoNotice(null)
-              }}
+              onStart={() => setErrorMessage(null)}
               onError={(message) => setErrorMessage(message)}
             />
 

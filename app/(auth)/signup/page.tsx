@@ -5,9 +5,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { registerMockAccount } from '@/lib/mockAuth'
-import { AuthBrandPanel, BrandBarLogo } from '@/components/auth/AuthBrandPanel'
+import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel'
 import { GitHubAuthButton } from '@/components/auth/GitHubAuthButton'
-import { User, Mail, Lock, Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -149,19 +149,16 @@ export default function SignupPage() {
         <AuthBrandPanel />
 
         {/* Right Signup Panel */}
-        <div className="lg:col-span-7 bg-[#F8FAFC] flex items-center justify-center p-5 sm:p-7 lg:p-9">
-          <div className="w-full max-w-[420px] bg-white rounded-xl border border-[#E2E8F0] shadow-[0_6px_25px_rgb(0,0,0,0.03)] p-5 sm:p-6 transition-all">
-            
+        <div className="lg:col-span-7 bg-[#F8FAFC] flex items-center justify-center p-5 sm:p-7 lg:p-10">
+          <div className="w-full max-w-[390px] bg-white rounded-xl border border-[#E2E8F0] shadow-[0_6px_25px_rgb(0,0,0,0.03)] p-6 transition-all">
+
             {/* Header */}
-            <div className="text-center mb-3 sm:mb-4">
-              <div className="inline-flex items-center justify-center gap-2">
-                <BrandBarLogo className="h-6" />
-                <h2 className="text-[22px] font-bold text-[#1F3864] tracking-tight">
-                  ProjectPilot AI
-                </h2>
-              </div>
-              <p className="text-[12px] text-[#64748B] mt-0.5">
-                Create your team account
+            <div className="mb-4">
+              <h2 className="text-[20px] font-bold text-[#0F172A] tracking-tight">
+                Create account
+              </h2>
+              <p className="text-[12.5px] text-[#64748B] mt-0.5">
+                Get started with your workspace
               </p>
             </div>
 
@@ -185,38 +182,28 @@ export default function SignupPage() {
                 <label className="block text-[12px] font-semibold text-[#0F172A] mb-1">
                   Full Name
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your full name"
-                    autoComplete="name"
-                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-9 pr-3 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
-                  />
-                </div>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your full name"
+                  autoComplete="name"
+                  className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] px-3 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
+                />
               </div>
 
               <div>
                 <label className="block text-[12px] font-semibold text-[#0F172A] mb-1">
                   Email
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    autoComplete="email"
-                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-9 pr-3 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
-                  />
-                </div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  autoComplete="email"
+                  className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] px-3 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
+                />
               </div>
 
               <div>
@@ -224,16 +211,13 @@ export default function SignupPage() {
                   Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
-                    <Lock className="w-4 h-4" />
-                  </div>
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Create a password"
                     autoComplete="new-password"
-                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-9 pr-10 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
+                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-3 pr-10 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -250,16 +234,13 @@ export default function SignupPage() {
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
-                    <Lock className="w-4 h-4" />
-                  </div>
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm your password"
                     autoComplete="new-password"
-                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-9 pr-10 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
+                    className="w-full h-10 bg-white rounded-lg border border-[#E2E8F0] pl-3 pr-10 text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 outline-none transition-all"
                   />
                   <button
                     type="button"

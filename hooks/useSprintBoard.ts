@@ -47,6 +47,11 @@ export function useUpdateTicketStatus(sprintId: string) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['tickets', sprintId] })
+      queryClient.invalidateQueries({ queryKey: ['tickets', 'grouped'] })
+      queryClient.invalidateQueries({ queryKey: ['workload'] })
+      queryClient.invalidateQueries({ queryKey: ['burnout-signals'] })
+      queryClient.invalidateQueries({ queryKey: ['developer-drilldown'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }
@@ -66,6 +71,11 @@ export function useDeleteSprint() {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sprints'] })
+      queryClient.invalidateQueries({ queryKey: ['tickets'] })
+      queryClient.invalidateQueries({ queryKey: ['workload'] })
+      queryClient.invalidateQueries({ queryKey: ['burnout-signals'] })
+      queryClient.invalidateQueries({ queryKey: ['developer-drilldown'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }
