@@ -122,7 +122,78 @@ const updateTicketStatus = async (req, res) => {
   }
 }
 
+const getTicketById = async (req, res) => {
+  try {
+    const { ticketId } = req.params
+
+    if (!ticketId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ticket ID is required',
+      })
+    }
+
+    const { data: ticket, error } = await supabase
+      .from('tickets')
+      .select(`
+        *,
+        profiles:assignee_id(id, full_name, email, role),
+        sprints:sprint_id(id, name, start_date, end_date, status)
+      `)
+      .eq('id', ticketId)
+      .maybeSingle()
+
+    if (error) {
+      console.error('Supabase error:', error)
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to fetch ticket',
+        error: error.message,
+      })
+    }
+
+    if (!ticket) {
+      return res.status(404).json({
+        success: false,
+        message: 'Ticket not found',
+      })
+    }
+
+    const [{ data: riskScore }, { data: pullRequests }] = await Promise.all([
+      supabase
+        .from('risk_scores')
+        .select('*')
+        .eq('entity_type', 'ticket')
+        .eq('entity_id', ticketId)
+        .order('computed_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('pull_requests')
+        .select('*')
+        .eq('ticket_id', ticketId)
+        .order('created_at', { ascending: false }),
+    ])
+
+    return res.status(200).json({
+      success: true,
+      ticket: {
+        ...ticket,
+        risk_score_record: riskScore || null,
+        pull_requests: pullRequests || [],
+      },
+    })
+  } catch (error) {
+    console.error('Server error:', error)
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+    })
+  }
+}
+
 module.exports = {
   createTickets,
   updateTicketStatus,
+  getTicketById,
 }
