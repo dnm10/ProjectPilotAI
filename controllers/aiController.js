@@ -1,4 +1,5 @@
 const Groq = require('groq-sdk');
+const { generateAssistantReply, gatherProjectContext } = require('../services/aiChatService');
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -213,6 +214,59 @@ ${sprintDuration ? `- The SUM of all tasks' estimated_days combined must be <= $
   }
 };
 
+const chatWithAssistant = async (req, res) => {
+  try {
+    const { message, team_id, user_id, history } = req.body || {};
+
+    if (!message || !String(message).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Message is required',
+      });
+    }
+
+    const result = await generateAssistantReply({
+      message: String(message).trim(),
+      teamId: team_id,
+      userId: user_id,
+      history,
+    });
+
+    return res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('AI chat error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to process chat message',
+      error: error.message,
+    });
+  }
+};
+
+const getChatContext = async (req, res) => {
+  try {
+    const { team_id } = req.query;
+    const context = await gatherProjectContext(team_id);
+
+    return res.status(200).json({
+      success: true,
+      context,
+    });
+  } catch (error) {
+    console.error('AI chat context error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch chat context',
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   generateTasks,
+  chatWithAssistant,
+  getChatContext,
 };
