@@ -23,7 +23,7 @@ const NAV_ITEMS = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Sprint Board', href: '/sprints/board', icon: Kanban },
   { name: 'Sprint Planning', href: '/sprints/plan', icon: CalendarDays },
-  { name: 'Tickets', href: '/tickets/TICKET-142', icon: Ticket },
+  { name: 'Tickets', href: '/tickets', icon: Ticket },
   { name: 'Meetings', href: '/meetings', icon: Video },
   { name: 'Risk Overview', href: '/risk', icon: ShieldAlert },
   { name: 'Workload', href: '/workload', icon: BarChart3 },

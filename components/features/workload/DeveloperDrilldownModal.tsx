@@ -35,6 +35,7 @@ export default function DeveloperDrilldownModal() {
 
   const workload = drilldownData?.workload
   const commits = drilldownData?.commits || []
+  const assignedTickets = drilldownData?.assignedTickets || []
   const prTurnaround = drilldownData?.prTurnaround
   const isOverloaded = (workload?.workload_percentage ?? 0) > 80
 
@@ -176,42 +177,86 @@ export default function DeveloperDrilldownModal() {
                 </div>
 
                 <div className="space-y-2.5">
-                  {commits.map((commit) => (
-                    <div
-                      key={commit.id}
-                      className="p-3.5 rounded-xl border border-[#E2E8F0] bg-slate-50/50 hover:bg-slate-50 transition-colors space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-[11px] font-bold text-[#1F3864] bg-slate-200/80 px-2 py-0.5 rounded shrink-0">
-                            {commit.hash}
-                          </span>
-                          <span className="text-[13px] font-semibold text-[#0F172A] truncate">
-                            {commit.message}
+                  {commits.length === 0 ? (
+                    <div className="p-4 rounded-xl border border-dashed border-[#E2E8F0] text-center text-[12.5px] text-[#64748B]">
+                      No Git commits synced for this developer yet.
+                    </div>
+                  ) : (
+                    commits.map((commit) => (
+                      <div
+                        key={commit.id}
+                        className="p-3.5 rounded-xl border border-[#E2E8F0] bg-slate-50/50 hover:bg-slate-50 transition-colors space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="font-mono text-[11px] font-bold text-[#1F3864] bg-slate-200/80 px-2 py-0.5 rounded shrink-0">
+                              {commit.hash}
+                            </span>
+                            <span className="text-[13px] font-semibold text-[#0F172A] truncate">
+                              {commit.message}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-[#64748B] shrink-0">
+                            {commit.timestamp}
                           </span>
                         </div>
-                        <span className="text-[11px] text-[#64748B] shrink-0">
-                          {commit.timestamp}
+
+                        <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1">
+                          <div className="flex items-center gap-1.5">
+                            <GitBranch className="w-3 h-3 text-[#64748B]" />
+                            <span className="font-mono text-slate-700">{commit.branch}</span>
+                          </div>
+                          <div className="flex items-center gap-2 font-mono">
+                            <span className="text-emerald-600 font-semibold">
+                              +{commit.lines_added}
+                            </span>
+                            <span className="text-red-500 font-semibold">
+                              -{commit.lines_deleted}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Section 3: Active Assigned Tickets */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-[14px] font-bold text-[#0F172A]">
+                    Active Assigned Tickets
+                  </h4>
+                  <span className="text-[11px] text-[#64748B]">
+                    {assignedTickets.length} open task(s)
+                  </span>
+                </div>
+                {assignedTickets.length === 0 ? (
+                  <div className="p-4 rounded-xl border border-dashed border-[#E2E8F0] text-center text-[12.5px] text-[#64748B]">
+                    No active sprint tickets assigned.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {assignedTickets.map((ticket) => (
+                      <div
+                        key={ticket.id}
+                        className="px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-slate-50/40 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-[#0F172A] truncate">
+                            {ticket.title}
+                          </p>
+                          <p className="text-[11px] text-[#64748B]">
+                            {ticket.sprint_name || 'Sprint'} &bull; {ticket.status.replace('_', ' ')}
+                          </p>
+                        </div>
+                        <span className="text-[11px] font-semibold bg-white border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md shrink-0">
+                          {ticket.story_points} pts
                         </span>
                       </div>
-
-                      <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1">
-                        <div className="flex items-center gap-1.5">
-                          <GitBranch className="w-3 h-3 text-[#64748B]" />
-                          <span className="font-mono text-slate-700">{commit.branch}</span>
-                        </div>
-                        <div className="flex items-center gap-2 font-mono">
-                          <span className="text-emerald-600 font-semibold">
-                            +{commit.lines_added}
-                          </span>
-                          <span className="text-red-500 font-semibold">
-                            -{commit.lines_deleted}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </>
           )}

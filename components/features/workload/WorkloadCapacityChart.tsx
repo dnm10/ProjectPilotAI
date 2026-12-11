@@ -59,12 +59,9 @@ export default function WorkloadCapacityChart({
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-[16px] font-bold text-[#0F172A] tracking-tight flex items-center gap-2">
-              Weekly Capacity &amp; Workload Distribution
+            <h2 className="text-[16px] font-bold text-[#0F172A] tracking-tight">
+              Capacity Distribution
             </h2>
-            <p className="text-[12px] text-[#64748B]">
-              Real-time sprint point allocation &bull; Click any developer to inspect Git commits and PR turnaround
-            </p>
           </div>
         </div>
 
@@ -91,10 +88,7 @@ export default function WorkloadCapacityChart({
 
       {/* Recharts Horizontal Bar Chart */}
       <div>
-        <div className="flex items-center justify-between text-[11px] text-[#64748B] mb-2 px-1">
-          <span className="font-semibold uppercase tracking-wider">
-            Developer Capacity (% of Weekly Bandwidth)
-          </span>
+        <div className="flex items-center justify-end text-[11px] text-[#64748B] mb-2 px-1">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-sm bg-[#4F46E5]" />
@@ -227,10 +221,10 @@ export default function WorkloadCapacityChart({
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-[#64748B]">
-                    <span>{dev.story_points} story points ({dev.assigned_tickets_count} tickets)</span>
+                    <span>{dev.story_points} pts ({dev.assigned_tickets_count} tasks)</span>
                     <span className="font-semibold text-[#4F46E5] flex items-center gap-1 group-hover:underline">
                       <GitCommit className="w-3 h-3" />
-                      View Commits &amp; PRs
+                      Details
                     </span>
                   </div>
                 </div>

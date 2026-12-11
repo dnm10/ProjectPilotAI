@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useQueryClient } from '@tanstack/react-query'
 
 import {
   ArrowLeft,
@@ -46,6 +47,7 @@ function getTodayDateString(): string {
 }
 
 export default function SprintPlanningPage() {
+  const queryClient = useQueryClient()
   const [requirements, setRequirements] = useState('')
   const [sprintName, setSprintName] = useState('')
   const [startDate, setStartDate] = useState('')
@@ -432,6 +434,16 @@ export default function SprintPlanningPage() {
       }
 
       await createTickets(sprintId, activeTasks, currentTeamId)
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['workload'] }),
+        queryClient.invalidateQueries({ queryKey: ['burnout-signals'] }),
+        queryClient.invalidateQueries({ queryKey: ['developer-drilldown'] }),
+        queryClient.invalidateQueries({ queryKey: ['tickets'] }),
+        queryClient.invalidateQueries({ queryKey: ['sprints'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['chat'] }),
+      ])
 
       alert('Sprint and tickets created successfully!')
 
