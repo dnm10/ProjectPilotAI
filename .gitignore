@@ -18,7 +18,9 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.backup.json
 
 # debug
 npm-debug.log*
