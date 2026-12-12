@@ -135,6 +135,39 @@ class ReportModel {
 
     return { data, error };
   }
+
+  /**
+   * Update an existing report or insert a new one for a given team and week.
+   * @param {object} reportData
+   * @returns {Promise<{data: object|null, error: object|null}>}
+   */
+  static async upsertReportByWeek(reportData) {
+    const { data: existing, error: findErr } = await this.findByTeamAndWeek(
+      reportData.team_id,
+      reportData.week_start
+    );
+
+    if (findErr) {
+      return { data: null, error: findErr };
+    }
+
+    if (existing && existing.id) {
+      const { data, error } = await supabase
+        .from('reports')
+        .update({
+          technical_version_text: reportData.technical_version_text || null,
+          stakeholder_version_text: reportData.stakeholder_version_text || null,
+          generated_at: new Date().toISOString(),
+        })
+        .eq('id', existing.id)
+        .select()
+        .single();
+
+      return { data, error };
+    }
+
+    return this.createReport(reportData);
+  }
 }
 
 module.exports = ReportModel;

@@ -1,7 +1,15 @@
 const express = require('express');
-const { getLatestReport, getReportWeeks, getReportById } = require('../controllers/reportController');
+const {
+  getLatestReport,
+  getReportWeeks,
+  getReportById,
+  generateWeeklyReport,
+} = require('../controllers/reportController');
 
 const router = express.Router();
+
+// POST /reports/generate or /api/reports/generate
+router.post('/generate', generateWeeklyReport);
 
 // GET /reports/weeks or /api/reports/weeks
 router.get('/weeks', getReportWeeks);

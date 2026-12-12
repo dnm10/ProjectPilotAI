@@ -133,6 +133,36 @@ class ReportController {
       });
     }
   }
+
+  /**
+   * POST /reports/generate or /api/reports/generate
+   */
+  static async generateWeeklyReport(req, res) {
+    try {
+      const context = await extractRequestContext(req);
+      const { week_start, team_id } = req.body || {};
+      if (team_id && !context.teamId) {
+        context.teamId = String(team_id).trim();
+      }
+
+      const result = await ReportService.generateWeeklyReport(context, week_start);
+      return res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof ServiceError) {
+        return res.status(error.statusCode).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
+      console.error('Unexpected error in generateWeeklyReport:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Internal server error',
+        error: error.message,
+      });
+    }
+  }
 }
 
 module.exports = {
@@ -140,4 +170,5 @@ module.exports = {
   getLatestReport: ReportController.getLatestReport,
   getReportWeeks: ReportController.getReportWeeks,
   getReportById: ReportController.getReportById,
+  generateWeeklyReport: ReportController.generateWeeklyReport,
 };
