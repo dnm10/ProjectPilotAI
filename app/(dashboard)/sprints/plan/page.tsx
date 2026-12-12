@@ -443,6 +443,8 @@ export default function SprintPlanningPage() {
         queryClient.invalidateQueries({ queryKey: ['sprints'] }),
         queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
         queryClient.invalidateQueries({ queryKey: ['chat'] }),
+        queryClient.invalidateQueries({ queryKey: ['report'] }),
+        queryClient.invalidateQueries({ queryKey: ['report-weeks'] }),
       ])
 
       alert('Sprint and tickets created successfully!')

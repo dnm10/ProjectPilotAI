@@ -75,6 +75,7 @@ export function useUpdateGroupedTicketStatus() {
       queryClient.invalidateQueries({ queryKey: ['burnout-signals'] })
       queryClient.invalidateQueries({ queryKey: ['developer-drilldown'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['report'] })
     },
   })
 }
