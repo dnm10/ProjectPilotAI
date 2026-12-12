@@ -130,11 +130,32 @@ export interface SimulationResult {
 
 export type ReportAudience = 'technical' | 'stakeholder'
 
+export interface ReportTaskItem {
+  id: string
+  title: string
+  status: TicketStatus
+  priority: 'low' | 'medium' | 'high' | 'critical'
+  story_points: number
+  assignee: string
+  sprint_name?: string
+}
+
+export interface ReportTaskBreakdown {
+  total_assigned: number
+  completed: ReportTaskItem[]
+  in_progress: ReportTaskItem[]
+  to_be_done: ReportTaskItem[]
+  total_points: number
+  completed_points: number
+}
+
 export interface ProjectReport {
   week_start: string
   label?: string
   title?: string
   sprint_name?: string
+  team_name?: string
+  generated_at?: string
   technical_version_text: string
   stakeholder_version_text: string
   key_metrics?: {
@@ -143,6 +164,7 @@ export interface ProjectReport {
     high_risk_tickets_count: number
     prs_merged_count: number
   }
+  task_breakdown?: ReportTaskBreakdown
 }
 
 export interface SourceChip {
