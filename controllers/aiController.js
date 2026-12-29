@@ -2,7 +2,7 @@ const Groq = require('groq-sdk');
 const { generateAssistantReply, gatherProjectContext } = require('../services/aiChatService');
 
 const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
+  apiKey: process.env.GROQ_API_KEY || 'gsk_placeholder',
 });
 
 /**

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { useFilterStore } from '@/store/useFilterStore'
 import { useAllRiskScores } from '@/hooks/useRiskOverview'
 import RiskExplainPanel from '@/components/features/tickets/RiskExplainPanel'
@@ -11,7 +12,8 @@ const FILTER_CHIPS = [
   { id: 'all', label: 'All Types' },
   { id: 'code_aware', label: 'Code-Aware' },
   { id: 'delay', label: 'Delay' },
-  { id: 'sprint-3', label: 'Sprint 3 only' },
+  { id: 'burnout', label: 'Burnout' },
+  { id: 'active_sprint', label: 'Active Sprint' },
 ]
 
 export default function RiskOverviewPage() {
@@ -121,9 +123,27 @@ export default function RiskOverviewPage() {
                         {/* Item (ID + Title) */}
                         <td className="py-4 px-5">
                           <div className="flex flex-col">
-                            <span className="font-bold text-[#0F172A] hover:text-[#4F46E5] transition-colors">
-                              {item.id}
-                            </span>
+                            {item.entity_type === 'user' ? (
+                              <Link
+                                href="/workload"
+                                onClick={(e) => e.stopPropagation()}
+                                className="font-bold text-[#0F172A] hover:text-[#4F46E5] transition-colors w-fit"
+                              >
+                                {item.id}
+                              </Link>
+                            ) : item.entity_type === 'ticket' || !item.entity_type ? (
+                              <Link
+                                href={`/tickets/${encodeURIComponent(item.raw_id || item.id)}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="font-bold text-[#0F172A] hover:text-[#4F46E5] transition-colors w-fit"
+                              >
+                                {item.id}
+                              </Link>
+                            ) : (
+                              <span className="font-bold text-[#0F172A]">
+                                {item.id}
+                              </span>
+                            )}
                             <span className="text-[12px] text-[#64748B] line-clamp-1">
                               {item.title}
                             </span>

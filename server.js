@@ -16,6 +16,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const workloadRoutes = require('./routes/workloadRoutes');
+const riskRoutes = require('./routes/riskRoutes');
 
 app.use('/api/sprints', sprintRoutes);
 app.use('/api/tickets', ticketRoutes);
@@ -26,6 +27,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/workload', workloadRoutes);
+app.use('/api/risk', riskRoutes);
 
 // Health Check
 app.get('/', (req, res) => {

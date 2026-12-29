@@ -86,62 +86,23 @@ class DashboardService {
   }
 
   /**
-   * Get top risks list with explainable reasons
+   * Get top risks list with explainable reasons (shared with RiskService)
    */
   static async getTopRisks(teamId) {
-    const resolvedTeamId = await this.resolveTeamId(teamId);
-    const tickets = await DashboardModel.getAllTeamTickets(resolvedTeamId);
+    const RiskService = require('./riskService');
+    const allRisks = await RiskService.getTeamRisks(teamId, 'all');
 
-    if (!tickets || tickets.length === 0) {
+    if (!allRisks || allRisks.length === 0) {
       return [];
     }
 
-    const scoredTickets = tickets
-      .filter((t) => t.status !== 'done')
-      .map((t) => {
-        let score = 30;
-        let riskType = 'delay';
-
-        if (t.priority === 'critical') {
-          score = 85;
-          riskType = 'code_aware';
-        } else if (t.priority === 'high') {
-          score = 72;
-          riskType = 'delay';
-        } else if (t.priority === 'medium') {
-          score = 52;
-          riskType = 'delay';
-        } else {
-          score = 25;
-        }
-
-        if (t.status === 'in_progress') {
-          score = Math.min(96, score + 8);
-        }
-
-        const assigneeName = t.profiles?.full_name || 'Unassigned';
-        const pointsStr = t.story_points ? `${t.story_points} story points` : 'Points unestimated';
-
-        let reason = `${pointsStr} · Assignee: ${assigneeName} · Status: ${t.status.replace('_', ' ')}`;
-        if (t.priority === 'critical') {
-          reason = `Critical priority · ${pointsStr} · Assignee: ${assigneeName} · Pending verification`;
-        } else if (!t.assignee_id) {
-          reason = `Unassigned deliverable (${pointsStr}) · Needs owner assignment`;
-        }
-
-        const ticketKey = t.jira_ticket_key || `TICK-${t.id.slice(0, 4).toUpperCase()}`;
-
-        return {
-          ticketId: ticketKey,
-          title: t.title,
-          riskScore: score,
-          reason,
-          riskType,
-        };
-      });
-
-    scoredTickets.sort((a, b) => b.riskScore - a.riskScore);
-    return scoredTickets.slice(0, 4);
+    return allRisks.slice(0, 4).map((item) => ({
+      ticketId: item.id,
+      title: item.title,
+      riskScore: item.risk_score,
+      reason: item.top_reason,
+      riskType: item.risk_type,
+    }));
   }
 
   /**

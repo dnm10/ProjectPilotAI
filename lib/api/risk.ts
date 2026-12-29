@@ -1,7 +1,11 @@
 import { Ticket } from '@/types'
+import { API_BASE_URL } from './config'
+import { TEAM_ID_STORAGE_KEY } from './team'
 
 export interface RiskTableRow extends Ticket {
   top_reason: string
+  raw_id?: string
+  entity_type?: 'ticket' | 'pull_request' | 'user'
 }
 
 const ALL_RISK_ITEMS: RiskTableRow[] = [
@@ -147,15 +151,37 @@ const ALL_RISK_ITEMS: RiskTableRow[] = [
   },
 ]
 
-export async function fetchAllRiskScores(filterType: string): Promise<RiskTableRow[]> {
+export async function fetchAllRiskScores(
+  filterType: string,
+  teamId?: string | null
+): Promise<RiskTableRow[]> {
+  try {
+    const resolvedTeamId =
+      teamId ??
+      (typeof window !== 'undefined'
+        ? localStorage.getItem(TEAM_ID_STORAGE_KEY)
+        : null)
+
+    const params = new URLSearchParams()
+    if (filterType) params.set('type', filterType)
+    if (resolvedTeamId) params.set('team_id', resolvedTeamId)
+
+    const res = await fetch(`${API_BASE_URL}/api/risk?${params.toString()}`)
+    if (res.ok) {
+      const json = await res.json()
+      if (json?.success && Array.isArray(json.data)) {
+        return json.data
+      }
+    }
+  } catch (err) {
+    console.warn('Backend /api/risk unreachable, using fallback data:', err)
+  }
+
   if (filterType === 'all') return ALL_RISK_ITEMS
-  if (filterType === 'code_aware') {
-    return ALL_RISK_ITEMS.filter((item) => item.risk_type === 'code_aware')
+  if (filterType === 'code_aware' || filterType === 'delay' || filterType === 'burnout') {
+    return ALL_RISK_ITEMS.filter((item) => item.risk_type === filterType)
   }
-  if (filterType === 'delay') {
-    return ALL_RISK_ITEMS.filter((item) => item.risk_type === 'delay')
-  }
-  if (filterType === 'sprint-3') {
+  if (filterType === 'sprint-3' || filterType === 'active_sprint') {
     return ALL_RISK_ITEMS.filter((item) => item.sprint_id === 'sprint-3')
   }
   return ALL_RISK_ITEMS
