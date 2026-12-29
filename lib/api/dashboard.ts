@@ -11,6 +11,8 @@ export interface DashboardStats {
 
 export interface TopRiskItem {
   ticketId: string
+  rawId?: string
+  entityType?: 'ticket' | 'pull_request' | 'user'
   title: string
   riskScore: number
   reason: string
@@ -83,7 +85,7 @@ export async function fetchTopRisks(): Promise<TopRiskItem[]> {
     const res = await fetch(url)
     if (res.ok) {
       const data = await res.json()
-      if (data.success && Array.isArray(data.risks) && data.risks.length > 0) {
+      if (data.success && Array.isArray(data.risks)) {
         return data.risks
       }
     }

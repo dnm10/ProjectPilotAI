@@ -4,6 +4,12 @@ import { TopRiskItem } from '@/lib/api/dashboard'
 import { getRiskConfig } from '@/lib/riskColor'
 import { ShieldAlert, ArrowUpRight } from 'lucide-react'
 
+function getRiskHref(item: TopRiskItem): string {
+  if (item.entityType === 'user') return '/workload'
+  if (item.entityType === 'pull_request') return '/risk'
+  return `/tickets/${encodeURIComponent(item.rawId || item.ticketId)}`
+}
+
 interface TopRisksListProps {
   risks?: TopRiskItem[]
   loading?: boolean
@@ -44,14 +50,18 @@ export default function TopRisksList({ risks = [], loading }: TopRisksListProps)
         </Link>
       </div>
 
+      {risks.length === 0 && (
+        <p className="py-6 text-center text-[13px] text-[#64748B]">No open risks right now.</p>
+      )}
+
       <div className="divide-y divide-[#E2E8F0]">
         {risks.map((item) => {
           const config = getRiskConfig(item.riskScore)
 
           return (
             <Link
-              key={item.ticketId}
-              href={`/tickets/${item.ticketId}`}
+              key={`${item.entityType || 'ticket'}-${item.rawId || item.ticketId}`}
+              href={getRiskHref(item)}
               className="block py-4 first:pt-0 last:pb-0 group hover:bg-slate-50/80 -mx-3 px-3 rounded-xl transition-all duration-200"
             >
               <div className="flex items-center justify-between">

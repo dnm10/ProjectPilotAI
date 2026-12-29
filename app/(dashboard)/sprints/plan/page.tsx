@@ -442,6 +442,7 @@ export default function SprintPlanningPage() {
         queryClient.invalidateQueries({ queryKey: ['tickets'] }),
         queryClient.invalidateQueries({ queryKey: ['sprints'] }),
         queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['riskScores'] }),
         queryClient.invalidateQueries({ queryKey: ['chat'] }),
         queryClient.invalidateQueries({ queryKey: ['report'] }),
         queryClient.invalidateQueries({ queryKey: ['report-weeks'] }),

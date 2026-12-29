@@ -52,6 +52,7 @@ export function useUpdateTicketStatus(sprintId: string) {
       queryClient.invalidateQueries({ queryKey: ['burnout-signals'] })
       queryClient.invalidateQueries({ queryKey: ['developer-drilldown'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['riskScores'] })
       queryClient.invalidateQueries({ queryKey: ['report'] })
     },
   })
@@ -77,6 +78,7 @@ export function useDeleteSprint() {
       queryClient.invalidateQueries({ queryKey: ['burnout-signals'] })
       queryClient.invalidateQueries({ queryKey: ['developer-drilldown'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['riskScores'] })
       queryClient.invalidateQueries({ queryKey: ['report'] })
     },
   })

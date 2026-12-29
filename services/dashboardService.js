@@ -61,7 +61,7 @@ class DashboardService {
       if (t.status === 'done') {
         completedPoints += pts;
       }
-      if (t.priority === 'critical' || t.priority === 'high') {
+      if (t.status !== 'done' && (t.priority === 'critical' || t.priority === 'high')) {
         highRiskCount++;
       }
     });
@@ -98,6 +98,8 @@ class DashboardService {
 
     return allRisks.slice(0, 4).map((item) => ({
       ticketId: item.id,
+      rawId: item.raw_id,
+      entityType: item.entity_type,
       title: item.title,
       riskScore: item.risk_score,
       reason: item.top_reason,

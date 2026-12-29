@@ -1,12 +1,47 @@
 const supabase = require('../config/supabase');
 
+function toLocalDateString(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Pick the sprint to show on the dashboard. Sprints must be sorted newest first.
+ * New sprints are saved as 'planned' and nothing in the app activates them, so
+ * dates come before status:
+ * 1. the newest unfinished sprint whose dates include today
+ * 2. a sprint marked active that has not passed its end date
+ * 3. the newest sprint
+ */
+function pickCurrentSprint(sprints, now = new Date()) {
+  const list = sprints || [];
+  const today = toLocalDateString(now);
+
+  return (
+    list.find(
+      (s) =>
+        s.status !== 'completed' &&
+        s.start_date &&
+        s.end_date &&
+        s.start_date <= today &&
+        s.end_date >= today
+    ) ||
+    list.find((s) => s.status === 'active' && (!s.end_date || s.end_date >= today)) ||
+    list[0] ||
+    null
+  );
+}
+
 /**
  * Dashboard Model
  * Data access layer for aggregating live metrics, sprint health, team workload, and telemetry.
  */
 class DashboardModel {
+  static pickCurrentSprint = pickCurrentSprint;
+
   /**
-   * Fetch active or latest sprint for a team along with its tickets.
+   * Fetch the current sprint for a team along with its tickets.
    * @param {string} teamId
    */
   static async getSprintAndTickets(teamId) {
@@ -19,13 +54,12 @@ class DashboardModel {
       sprintQuery = sprintQuery.or(`team_id.eq.${teamId},team_id.is.null`);
     }
 
-    const { data: sprints, error: sprintErr } = await sprintQuery.limit(5);
+    const { data: sprints, error: sprintErr } = await sprintQuery.limit(20);
     if (sprintErr) {
       console.error('Error fetching sprint for dashboard:', sprintErr);
     }
 
-    // Select active sprint or latest planned sprint
-    const activeSprint = sprints?.find((s) => s.status === 'active') || sprints?.[0] || null;
+    const activeSprint = pickCurrentSprint(sprints);
 
     let tickets = [];
     if (activeSprint) {
